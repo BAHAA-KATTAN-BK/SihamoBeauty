@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyShop — Simple Online Store</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Supabase JS CDN (no npm required) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#" class="logo">MyShop</a>
+      <button id="cart-toggle" class="cart-btn" aria-label="Open cart">
+        Cart (<span id="cart-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Quality Essentials, Delivered</h1>
+      <p>Order online in seconds. Pay Cash on Delivery or via local transfer.</p>
+    </section>
+
+    <section class="toolbar">
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Search products..."
+        aria-label="Search products"
+      />
+      <select id="category-filter" aria-label="Filter by category">
+        <option value="All">All Categories</option>
+      </select>
+    </section>
+
+    <section id="product-grid" class="product-grid">
+      <p class="status-msg">Loading products...</p>
+    </section>
+  </main>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div id="cart-overlay" class="overlay hidden"></div>
+  <aside id="cart-drawer" class="cart-drawer hidden" aria-label="Shopping cart">
+    <div class="drawer-header">
+      <h2>Your Cart</h2>
+      <button id="cart-close" class="close-btn" aria-label="Close cart">&times;</button>
+    </div>
+
+    <div id="cart-items" class="cart-items"></div>
+
+    <div class="drawer-footer">
+      <div class="total-row">
+        <span>Total</span>
+        <strong id="cart-total">$0.00</strong>
+      </div>
+
+      <form id="checkout-form" class="checkout-form">
+        <h3>Checkout Details</h3>
+        <input type="text" id="cust-name" placeholder="Full Name" required />
+        <input type="tel" id="cust-phone" placeholder="Phone / WhatsApp Number" required />
+        <textarea id="cust-address" rows="2" placeholder="City, Street, Building..." required></textarea>
+        <select id="cust-payment">
+          <option value="Cash on Delivery">Cash on Delivery</option>
+          <option value="Whish Money / OMT">Whish Money / OMT</option>
+        </select>
+        <button type="submit" id="place-order-btn" class="primary-btn">Place Order</button>
+      </form>
+
+      <p id="order-feedback" class="order-feedback hidden"></p>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 MyShop. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
