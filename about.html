@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — SihamoBeauty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Supabase JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="brand">SihamoBeauty</a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Shop All</a>
+        <a href="index.html?category=Lips">Lips</a>
+        <a href="index.html?category=Face">Face</a>
+        <a href="index.html?category=Eyes">Eyes</a>
+        <a href="about.html" class="active">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+
+      <button id="cart-toggle" class="cart-btn" aria-label="Open cart">
+        Bag (<span id="cart-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-tag">Our Story</span>
+      <h1>Beauty That Feels Like You</h1>
+      <p>SihamoBeauty brings curated, skin-loving makeup essentials designed for soft glam and effortless everyday confidence.</p>
+    </section>
+
+    <section class="product-grid">
+      <article class="product-card">
+        <div class="product-body">
+          <span class="product-category">Quality</span>
+          <h3>Curated Formulas</h3>
+          <p class="product-desc">Every lipstick, blush, and palette is selected for rich pigment, blendability, and long-lasting comfort.</p>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <div class="product-body">
+          <span class="product-category">Local Delivery</span>
+          <h3>Fast & Simple Ordering</h3>
+          <p class="product-desc">Order online in seconds with convenient Cash on Delivery or Whish Money / OMT payment options.</p>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <div class="product-body">
+          <span class="product-category">Shade Range</span>
+          <h3>Made to Glow</h3>
+          <p class="product-desc">Thoughtful neutral, beige, and rosy tones that flatter every mood—from natural daytime looks to evening glam.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div id="cart-overlay" class="overlay hidden"></div>
+  <aside id="cart-drawer" class="cart-drawer hidden" aria-label="Shopping bag">
+    <div class="drawer-header">
+      <h2>Your Bag</h2>
+      <button id="cart-close" class="close-btn" aria-label="Close bag">&times;</button>
+    </div>
+
+    <div id="cart-items" class="cart-items"></div>
+
+    <div class="drawer-footer">
+      <div class="total-row">
+        <span>Total</span>
+        <strong id="cart-total">$0.00</strong>
+      </div>
+
+      <form id="checkout-form" class="checkout-form">
+        <h3>Checkout Details</h3>
+        <input type="text" id="cust-name" placeholder="Full Name" required />
+        <input type="tel" id="cust-phone" placeholder="Phone / WhatsApp Number" required />
+        <textarea id="cust-address" rows="2" placeholder="City, Street, Building..." required></textarea>
+        <select id="cust-payment">
+          <option value="Cash on Delivery">Cash on Delivery</option>
+          <option value="Whish Money / OMT">Whish Money / OMT</option>
+        </select>
+        <button type="submit" id="place-order-btn" class="btn full-width">Place Order</button>
+      </form>
+
+      <p id="order-feedback" class="order-feedback hidden"></p>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 SihamoBeauty. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
