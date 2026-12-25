@@ -1,12 +1,17 @@
 // 1. Supabase client
-// REPLACE the placeholders below with your actual Supabase Project URL and Anon Key
 // (Found in Supabase Dashboard -> Project Settings -> API)
 const SUPABASE_URL = "https://hvczijqchhsmhwwnzsee.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_HCY95h2CzfaX4_3rC6KQgA_Ol2wLUMI";
 
 const DELIVERY_FEE = 3.00;
 
-const db =window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+const db =
+  typeof window !== "undefined" &&
+  window.supabase &&
+  SUPABASE_URL &&
+  SUPABASE_ANON_KEY
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
 // 2. App state
 let allProducts = [];
@@ -35,8 +40,6 @@ const placeOrderBtn = document.getElementById("place-order-btn");
 const formatPrice = (n) => `$${Number(n).toFixed(2)}`;
 const saveCart = () => localStorage.setItem("myshop_cart", JSON.stringify(cart));
 const getQueryParam = (key) => new URLSearchParams(window.location.search).get(key);
-
-const DEFAULT_SHADES = ["Velvet Rose", "Warm Beige", "Soft Berry", "Nude Mauve"];
 
 function getShades(product) {
   if (Array.isArray(product.shades) && product.shades.length > 0) {
@@ -130,20 +133,19 @@ function populateCategories(categories) {
     .join("");
 }
 
-function renderProductDetail() {
-  if (!productDetailEl) return;
-  const id = getQueryParam("id");
-  const product = allProducts.find((p) => String(p.id) === String(id));
+function renderProducts() {
+  if (!productGrid) return;
+  const query = (searchInput?.value || "").trim().toLowerCase();
+  const cat = categoryFilter?.value || "All";
 
-  if (!product) {
-    productDetailEl.innerHTML = `
-      <div class="status-msg">
-        <p>Product not found.</p>
-        <a href="index.html" class="btn" style="margin-top:1rem;">Back to Shop</a>
-      </div>
-    `;
-    return;
-  }
+  const filtered = allProducts.filter((p) => {
+    const matchesCat =
+      cat === "All" || (p.category || "").toLowerCase() === cat.toLowerCase();
+    const matchesSearch =
+      (p.name || "").toLowerCase().includes(query) ||
+      (p.description || "").toLowerCase().includes(query);
+    return matchesCat && matchesSearch;
+  });
 
   if (filtered.length === 0) {
     productGrid.innerHTML = `<p class="status-msg">No products match your search.</p>`;
@@ -261,158 +263,3 @@ function addToCart(productId, shade = "") {
   const existing = cart.find((item) => item.key === cartKey);
   if (existing) {
     existing.qty += 1;
-  } else {
-    cart.push({
-      key: cartKey,
-      id: product.id,
-      name: product.name,
-      shade: chosenShade,
-      price: Number(product.price),
-      qty: 1,
-    });
-  }
-
-  saveCart();
-  renderCart();
-  openCart();
-}
-function updateQty(itemKey, delta) {
-  const item = cart.find((i) => i.key === itemKey || String(i.id) === String(itemKey));
-  if (!item) return;
-
-  item.qty += delta;
-  if (item.qty <= 0) {
-    cart = cart.filter((i) => i !== item);
-  }
-
-  saveCart();
-  renderCart();
-}
-
-function renderCart() {
-  const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-  const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-  const delivery = cart.length > 0 ? DELIVERY_FEE : 0;
-  const grandTotal = subtotal + delivery;
-
-  if (cartCount) cartCount.textContent = totalQty;
-  if (cartSubtotalEl) cartSubtotalEl.textContent = formatPrice(subtotal);
-  if (cartDeliveryEl) cartDeliveryEl.textContent = formatPrice(DELIVERY_FEE);
-  if (cartTotalEl) cartTotalEl.textContent = formatPrice(grandTotal);
-
-  if (!cartItemsEl) return;
-
-  if (cart.length === 0) {
-    cartItemsEl.innerHTML = `<p class="status-msg">Your bag is empty.</p>`;
-    if (placeOrderBtn) placeOrderBtn.disabled = true;
-    return;
-  }
-
-  if (placeOrderBtn) placeOrderBtn.disabled = false;
-  cartItemsEl.innerHTML = cart
-    .map((i) => {
-      const key = i.key || i.id;
-      return `
-        <div class="cart-item">
-          <div>
-            <strong>${i.name}</strong>
-            ${i.shade ? `<div style="font-size:0.8rem;color:var(--accent-dark);">Shade: ${i.shade}</div>` : ""}
-            <div style="font-size:0.85rem;color:var(--muted)">${formatPrice(i.price)} each</div>
-          </div>
-          <div class="qty-controls">
-            <button type="button" data-action="dec" data-key="${key}">-</button>
-            <span>${i.qty}</span>
-            <button type="button" data-action="inc" data-key="${key}">+</button>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-}
-
-function openCart() {
-  cartDrawer?.classList.remove("hidden");
-  cartOverlay?.classList.remove("hidden");
-}
-
-function closeCart() {
-  cartDrawer?.classList.add("hidden");
-  cartOverlay?.classList.add("hidden");
-}
-
-// 7. Submit order to Supabase
-checkoutForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!db || cart.length === 0 || !placeOrderBtn || !orderFeedback) return;
-
-  placeOrderBtn.disabled = true;
-  placeOrderBtn.textContent = "Submitting...";
-  orderFeedback.classList.add("hidden");
-
-  const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-  const total = subtotal + DELIVERY_FEE;
-
-  const orderPayload = {
-    customer_name: document.getElementById("cust-name").value.trim(),
-    phone: document.getElementById("cust-phone").value.trim(),
-    address: document.getElementById("cust-address").value.trim(),
-    payment_method: document.getElementById("cust-payment").value,
-    items: cart,
-    total,
-  };
-
-  const { error } = await db.from("orders").insert([orderPayload]);
-
-  placeOrderBtn.textContent = "Place Order";
-
-  if (error) {
-    orderFeedback.style.color = "#dc2626";
-    orderFeedback.textContent = "Order failed. Please try again.";
-    orderFeedback.classList.remove("hidden");
-    placeOrderBtn.disabled = false;
-    console.error(error);
-    return;
-  }
-
-  cart = [];
-  saveCart();
-  renderCart();
-  checkoutForm.reset();
-
-  orderFeedback.style.color = "#059669";
-  orderFeedback.textContent = "Order received! Delivery ($3.00) is included in your total.";
-  orderFeedback.classList.remove("hidden");
-});
-
-// Optional contact form feedback
-contactForm?.addEventListener("submit", (e) => {
-  e.preventDefault();
-  alert("Thank you for messaging SihamoBeauty! We will reply shortly.");
-  contactForm.reset();
-});
-
-// 8. Event listeners
-document.getElementById("cart-toggle")?.addEventListener("click", openCart);
-document.getElementById("cart-close")?.addEventListener("click", closeCart);
-cartOverlay?.addEventListener("click", closeCart);
-searchInput?.addEventListener("input", renderProducts);
-categoryFilter?.addEventListener("change", renderProducts);
-
-productGrid?.addEventListener("click", (e) => {
-  const btn = e.target.closest(".add-btn");
-  if (btn) {
-    addToCart(btn.dataset.id);
-  }
-});
-
-cartItemsEl?.addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-action]");
-  if (!btn) return;
-  const key = btn.dataset.key;
-  if (btn.dataset.action === "inc") updateQty(key, 1);
-  if (btn.dataset.action === "dec") updateQty(key, -1);
-});
-
-// Init
-renderCart();
-loadProducts();
