@@ -250,12 +250,13 @@ function renderProductDetail() {
 }
 
 // 6. Cart logic
-function addToCart(productId, shade = null) {
+function addToCart(productId, shade = "") {
   const product = allProducts.find((p) => String(p.id) === String(productId));
   if (!product) return;
 
-  const chosenShade = shade || getShades(product)[0] || "Standard";
-  const cartKey = `${product.id}::${chosenShade}`;
+  const shades = getShades(product);
+  const chosenShade = shade || (shades.length > 0 ? shades[0] : "");
+  const cartKey = chosenShade ? `${product.id}::${chosenShade}` : String(product.id);
 
   const existing = cart.find((item) => item.key === cartKey);
   if (existing) {
@@ -275,7 +276,6 @@ function addToCart(productId, shade = null) {
   renderCart();
   openCart();
 }
-
 function updateQty(itemKey, delta) {
   const item = cart.find((i) => i.key === itemKey || String(i.id) === String(itemKey));
   if (!item) return;
