@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About Us — SihamoBeauty</title>
+  <title>About &amp; Contact — SihamoBeauty</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -21,11 +21,7 @@
 
       <nav class="nav-links" aria-label="Main navigation">
         <a href="index.html">Shop All</a>
-        <a href="index.html?category=Lips">Lips</a>
-        <a href="index.html?category=Face">Face</a>
-        <a href="index.html?category=Eyes">Eyes</a>
-        <a href="about.html" class="active">About</a>
-        <a href="contact.html">Contact</a>
+        <a href="about.html" class="active">About &amp; Contact</a>
       </nav>
 
       <button id="cart-toggle" class="cart-btn" aria-label="Open cart">
@@ -36,35 +32,45 @@
 
   <main class="container">
     <section class="hero">
-      <span class="hero-tag">Our Story</span>
-      <h1>Beauty That Feels Like You</h1>
-      <p>SihamoBeauty brings curated, skin-loving makeup essentials designed for soft glam and effortless everyday confidence.</p>
+      <span class="hero-tag">About &amp; Contact</span>
+      <h1>Welcome to SihamoBeauty</h1>
+      <p>
+        We provide carefully selected makeup products designed for everyday elegance and reliability.
+        Our goal is to offer quality beauty essentials with a simple, trustworthy ordering experience.
+      </p>
     </section>
 
-    <section class="product-grid">
-      <article class="product-card">
-        <div class="product-body">
-          <span class="product-category">Quality</span>
-          <h3>Curated Formulas</h3>
-          <p class="product-desc">Every lipstick, blush, and palette is selected for rich pigment, blendability, and long-lasting comfort.</p>
-        </div>
-      </article>
+    <section class="product-detail">
+      <div>
+        <span class="product-category">Contact Information</span>
+        <h2>Get in Touch</h2>
+        <p style="margin: 1rem 0; color: var(--muted);">
+          We confirm all orders via WhatsApp or phone shortly after checkout. Feel free to reach out for product details or order inquiries.
+        </p>
 
-      <article class="product-card">
-        <div class="product-body">
-          <span class="product-category">Local Delivery</span>
-          <h3>Fast & Simple Ordering</h3>
-          <p class="product-desc">Order online in seconds with convenient Cash on Delivery or Whish Money / OMT payment options.</p>
-        </div>
-      </article>
+        <p style="margin-top: 0.75rem;">
+          <strong>WhatsApp:</strong>
+          <a href="https://wa.me/96181480979" target="_blank" rel="noopener" style="color: var(--accent-dark); text-decoration: none;">
+            +961 81 480 979
+          </a>
+        </p>
+        <p style="margin-top: 0.5rem;"><strong>City:</strong> Tripoli</p>
+        <p style="margin-top: 0.5rem;"><strong>Instagram:</strong> Link coming soon</p>
 
-      <article class="product-card">
-        <div class="product-body">
-          <span class="product-category">Shade Range</span>
-          <h3>Made to Glow</h3>
-          <p class="product-desc">Thoughtful neutral, beige, and rosy tones that flatter every mood—from natural daytime looks to evening glam.</p>
-        </div>
-      </article>
+        <hr style="border: none; border-top: 1px solid var(--glass-border); margin: 1.5rem 0;" />
+
+        <span class="product-category">Delivery &amp; Payment</span>
+        <p style="margin-top: 0.6rem;"><strong>Delivery Fee:</strong> $3.00 flat rate on all orders</p>
+        <p style="margin-top: 0.5rem;"><strong>Payment Methods:</strong> Cash on Delivery or Whish Money</p>
+      </div>
+
+      <form id="contact-form" class="checkout-form">
+        <h3>Send Us a Message</h3>
+        <input type="text" placeholder="Full Name" required />
+        <input type="tel" placeholder="Phone / WhatsApp Number" required />
+        <textarea rows="4" placeholder="Write your message here..." required></textarea>
+        <button type="submit" class="btn full-width">Send Message</button>
+      </form>
     </section>
   </main>
 
@@ -79,6 +85,14 @@
     <div id="cart-items" class="cart-items"></div>
 
     <div class="drawer-footer">
+      <div class="total-row" style="font-size:0.95rem;margin-bottom:0.35rem;color:var(--muted);">
+        <span>Subtotal</span>
+        <span id="cart-subtotal">$0.00</span>
+      </div>
+      <div class="total-row" style="font-size:0.95rem;margin-bottom:0.65rem;color:var(--muted);">
+        <span>Delivery</span>
+        <span id="cart-delivery">$3.00</span>
+      </div>
       <div class="total-row">
         <span>Total</span>
         <strong id="cart-total">$0.00</strong>
@@ -91,7 +105,7 @@
         <textarea id="cust-address" rows="2" placeholder="City, Street, Building..." required></textarea>
         <select id="cust-payment">
           <option value="Cash on Delivery">Cash on Delivery</option>
-          <option value="Whish Money / OMT">Whish Money / OMT</option>
+          <option value="Whish Money">Whish Money</option>
         </select>
         <button type="submit" id="place-order-btn" class="btn full-width">Place Order</button>
       </form>
@@ -102,7 +116,7 @@
 
   <footer class="footer">
     <div class="container">
-      <p>&copy; 2026 SihamoBeauty. All rights reserved.</p>
+      <p>&copy; 2026 SihamoBeauty. All rights reserved. &middot; $3.00 flat delivery on all orders.</p>
     </div>
   </footer>
 
