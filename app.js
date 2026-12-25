@@ -40,12 +40,12 @@ const DEFAULT_SHADES = ["Velvet Rose", "Warm Beige", "Soft Berry", "Nude Mauve"]
 
 function getShades(product) {
   if (Array.isArray(product.shades) && product.shades.length > 0) {
-    return product.shades;
+    return product.shades.map((s) => String(s).trim()).filter(Boolean);
   }
   if (typeof product.shades === "string" && product.shades.trim()) {
     return product.shades.split(",").map((s) => s.trim()).filter(Boolean);
   }
-  return DEFAULT_SHADES;
+  return [];
 }
 
 // 5. Load products from Supabase
@@ -130,19 +130,20 @@ function populateCategories(categories) {
     .join("");
 }
 
-function renderProducts() {
-  if (!productGrid) return;
-  const query = (searchInput?.value || "").trim().toLowerCase();
-  const cat = categoryFilter?.value || "All";
+function renderProductDetail() {
+  if (!productDetailEl) return;
+  const id = getQueryParam("id");
+  const product = allProducts.find((p) => String(p.id) === String(id));
 
-  const filtered = allProducts.filter((p) => {
-    const matchesCat =
-      cat === "All" || (p.category || "").toLowerCase() === cat.toLowerCase();
-    const matchesSearch =
-      (p.name || "").toLowerCase().includes(query) ||
-      (p.description || "").toLowerCase().includes(query);
-    return matchesCat && matchesSearch;
-  });
+  if (!product) {
+    productDetailEl.innerHTML = `
+      <div class="status-msg">
+        <p>Product not found.</p>
+        <a href="index.html" class="btn" style="margin-top:1rem;">Back to Shop</a>
+      </div>
+    `;
+    return;
+  }
 
   if (filtered.length === 0) {
     productGrid.innerHTML = `<p class="status-msg">No products match your search.</p>`;
@@ -190,18 +191,11 @@ function renderProductDetail() {
 
   document.title = `${product.name} — SihamoBeauty`;
   const shades = getShades(product);
-  selectedShade = shades[0] || null;
+  selectedShade = shades.length > 0 ? shades[0] : "";
 
-  productDetailEl.innerHTML = `
-    <div>
-      <img src="${product.image_url || "https://via.placeholder.com/600x600?text=SihamoBeauty"}" alt="${product.name}" />
-    </div>
-    <div>
-      <span class="product-category">${product.category || "Makeup"}</span>
-      <h1 style="font-size:2.2rem;margin:0.35rem 0 0.5rem;">${product.name}</h1>
-      <p class="price" style="font-size:1.35rem;margin-bottom:1rem;">${formatPrice(product.price)}</p>
-      <p style="color:var(--muted);">${product.description || "Soft-glam formula crafted for everyday radiance."}</p>
-
+  const shadesHtml =
+    shades.length > 0
+      ? `
       <div style="margin-top:1.4rem;">
         <strong style="font-size:0.9rem;">Shade: <span id="selected-shade-label">${selectedShade}</span></strong>
         <div class="shades" id="shade-options">
@@ -216,8 +210,22 @@ function renderProductDetail() {
             .join("")}
         </div>
       </div>
+    `
+      : "";
 
-      <button type="button" class="btn" id="detail-add-btn">Add to Bag</button>
+  productDetailEl.innerHTML = `
+    <div>
+      <img src="${product.image_url || "https://via.placeholder.com/600x600?text=SihamoBeauty"}" alt="${product.name}" />
+    </div>
+    <div>
+      <span class="product-category">${product.category || "Makeup"}</span>
+      <h1 style="font-size:2.2rem;margin:0.35rem 0 0.5rem;">${product.name}</h1>
+      <p class="price" style="font-size:1.35rem;margin-bottom:1rem;">${formatPrice(product.price)}</p>
+      <p style="color:var(--muted);">${product.description || ""}</p>
+
+      ${shadesHtml}
+
+      <button type="button" class="btn" id="detail-add-btn" style="margin-top:1rem;">Add to Bag</button>
       <p style="margin-top:0.85rem;font-size:0.85rem;color:var(--muted);">
         Delivery fee: <strong>$3.00</strong> flat rate on all orders.
       </p>
