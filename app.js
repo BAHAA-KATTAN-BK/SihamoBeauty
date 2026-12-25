@@ -1,5 +1,5 @@
 // 1. Supabase client (keep your existing SUPABASE_URL and SUPABASE_ANON_KEY)
-const db = window.supabase.createClient("=https://hvczijqchhsmhwwnzsee.supabase.co", "sb_publishable_HCY95h2CzfaX4_3rC6KQgA_Ol2wLUMI");
+const db = window.supabase.createClient("https://hvczijqchhsmhwwnzsee.supabase.co", "sb_publishable_HCY95h2CzfaX4_3rC6KQgA_Ol2wLUMI");
 
 // 2. App state
 let allProducts = [];
