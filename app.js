@@ -1,7 +1,7 @@
 // 1. Supabase client
-// (Found in Supabase Dashboard -> Project Settings -> API)
+// (Found in Supabase Dashboard -> Project Settings -> API
 const SUPABASE_URL = "https://hvczijqchhsmhwwnzsee.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_HCY95h2CzfaX4_3rC6KQgA_Ol2wLUMI";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2Y3ppanFjaGhzbWh3d256c2VlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NjU0MzMsImV4cCI6MjExMzE0MTQzM30.bIz6lCiFOKUJV8taWmvu3I7OicsrkzMdmLUUWEiXygI";
 
 const DELIVERY_FEE = 3.00;
 
