@@ -1,9 +1,14 @@
+Here is the main page (`index.html`) restored with your storefront layout, search/category toolbar, `#product-grid`, dynamic header links (no hardcoded categories), `$3.00` delivery breakdown, and the **Cash on Delivery** / **Whish Money** checkout form (without OMT).
+
+### `index.html`
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SihamoBeauty — Luxury Makeup & Beauty</title>
+  <title>SihamoBeauty — Makeup &amp; Beauty</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -34,7 +39,10 @@
     <section class="hero">
       <span class="hero-tag">New Collection</span>
       <h1>Soft Glam, Effortless Glow</h1>
-      <p>Curated makeup essentials crafted for everyday radiance. Flat $3.00 delivery — pay Cash on Delivery or via Whish Money / OMT.</p>
+      <p>
+        Curated makeup essentials crafted for everyday radiance. Flat $3.00 delivery on all orders —
+        pay Cash on Delivery or via Whish Money.
+      </p>
     </section>
 
     <section class="toolbar">
@@ -85,7 +93,7 @@
         <textarea id="cust-address" rows="2" placeholder="City, Street, Building..." required></textarea>
         <select id="cust-payment">
           <option value="Cash on Delivery">Cash on Delivery</option>
-          <option value="Whish Money / OMT">Whish Money / OMT</option>
+          <option value="Whish Money">Whish Money</option>
         </select>
         <button type="submit" id="place-order-btn" class="btn full-width">Place Order</button>
       </form>
@@ -103,3 +111,5 @@
   <script src="app.js"></script>
 </body>
 </html>
+
+```
