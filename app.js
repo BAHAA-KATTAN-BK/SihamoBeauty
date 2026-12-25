@@ -6,12 +6,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_HCY95h2CzfaX4_3rC6KQgA_Ol2wLUMI";
 
 const DELIVERY_FEE = 3.00;
 
-const db =
-  typeof window !== "undefined" &&
-  window.supabase &&
-  !SUPABASE_URL.includes("hvczijqchhsmhwwnzsee")
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-    : null;
+const db =window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
 // 2. App state
 let allProducts = [];
