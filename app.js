@@ -1,8 +1,8 @@
 // 1. Supabase client
 // REPLACE the placeholders below with your actual Supabase Project URL and Anon Key
 // (Found in Supabase Dashboard -> Project Settings -> API)
-const SUPABASE_URL = "https://hvczijqchhsmhwwnzsee.supabase.coo";
-const SUPABASE_ANON_KEY = "sb_publishable_HCY95h2CzfaX4_3rC6KQgA_Ol2wLUMI";
+const SUPABASE_URL = "https://hvczijqchhsmhwwnzsee.supabase.co";
+const SUPABASE_ANON_KEY = "HCY95h2CzfaX4_3rC6KQgA_Ol2wLUMI";
 
 const DELIVERY_FEE = 3.00;
 
