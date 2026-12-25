@@ -1,5 +1,17 @@
-// 1. Supabase client (keep your existing SUPABASE_URL and SUPABASE_ANON_KEY)
-const db = window.supabase.createClient("https://hvczijqchhsmhwwnzsee.supabase.co", "sb_publishable_HCY95h2CzfaX4_3rC6KQgA_Ol2wLUMI");
+// 1. Supabase client
+// REPLACE the placeholders below with your actual Supabase Project URL and Anon Key
+// (Found in Supabase Dashboard -> Project Settings -> API)
+const SUPABASE_URL = "https://hvczijqchhsmhwwnzsee.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_HCY95h2CzfaX4_3rC6KQgA_Ol2wLUMI";
+
+const DELIVERY_FEE = 3.00;
+
+const db =
+  typeof window !== "undefined" &&
+  window.supabase &&
+  !SUPABASE_URL.includes("hvczijqchhsmhwwnzsee")
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
 // 2. App state
 let allProducts = [];
@@ -11,8 +23,11 @@ const productGrid = document.getElementById("product-grid");
 const productDetailEl = document.getElementById("product-detail");
 const searchInput = document.getElementById("search-input");
 const categoryFilter = document.getElementById("category-filter");
+const navLinksEl = document.querySelector(".nav-links");
 const cartCount = document.getElementById("cart-count");
 const cartItemsEl = document.getElementById("cart-items");
+const cartSubtotalEl = document.getElementById("cart-subtotal");
+const cartDeliveryEl = document.getElementById("cart-delivery");
 const cartTotalEl = document.getElementById("cart-total");
 const cartDrawer = document.getElementById("cart-drawer");
 const cartOverlay = document.getElementById("cart-overlay");
@@ -40,6 +55,19 @@ function getShades(product) {
 
 // 5. Load products from Supabase
 async function loadProducts() {
+  if (!db) {
+    const msg =
+      "Please set your SUPABASE_URL and SUPABASE_ANON_KEY at the top of app.js.";
+    if (productGrid) {
+      productGrid.innerHTML = `<p class="status-msg">${msg}</p>`;
+    }
+    if (productDetailEl) {
+      productDetailEl.innerHTML = `<p class="status-msg">${msg}</p>`;
+    }
+    console.error(msg);
+    return;
+  }
+
   const { data, error } = await db
     .from("products")
     .select("*")
@@ -47,10 +75,10 @@ async function loadProducts() {
 
   if (error) {
     if (productGrid) {
-      productGrid.innerHTML = `<p class="status-msg">Could not load products. Check your Supabase URL & anon key.</p>`;
+      productGrid.innerHTML = `<p class="status-msg">Could not load products: ${error.message}</p>`;
     }
     if (productDetailEl) {
-      productDetailEl.innerHTML = `<p class="status-msg">Could not load product details.</p>`;
+      productDetailEl.innerHTML = `<p class="status-msg">Could not load product details: ${error.message}</p>`;
     }
     console.error(error);
     return;
@@ -58,8 +86,12 @@ async function loadProducts() {
 
   allProducts = data || [];
 
+  // Populate header ONLY with categories that actually exist in Supabase
+  const categories = [...new Set(allProducts.map((p) => (p.category || "").trim()).filter(Boolean))];
+  populateNavCategories(categories);
+
   if (productGrid) {
-    populateCategories(allProducts);
+    populateCategories(categories);
     const urlCategory = getQueryParam("category");
     if (urlCategory && categoryFilter) {
       const match = [...categoryFilter.options].find(
@@ -75,11 +107,31 @@ async function loadProducts() {
   }
 }
 
-function populateCategories(products) {
+function populateNavCategories(categories) {
+  if (!navLinksEl) return;
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  const currentCat = (getQueryParam("category") || "").toLowerCase();
+
+  const isIndex = currentPage === "index.html" || currentPage === "";
+  const categoryLinks = categories
+    .map((c) => {
+      const isActive = isIndex && currentCat === c.toLowerCase();
+      return `<a href="index.html?category=${encodeURIComponent(c)}" class="${isActive ? "active" : ""}">${c}</a>`;
+    })
+    .join("");
+
+  navLinksEl.innerHTML = `
+    <a href="index.html" class="${isIndex && !currentCat ? "active" : ""}">Shop All</a>
+    ${categoryLinks}
+    <a href="about.html" class="${currentPage === "about.html" ? "active" : ""}">About & Contact</a>
+  `;
+}
+
+function populateCategories(categories) {
   if (!categoryFilter) return;
-  const categories = ["All", ...new Set(products.map((p) => p.category).filter(Boolean))];
-  categoryFilter.innerHTML = categories
-    .map((c) => `<option value="${c}">${c}</option>`)
+  const list = ["All", ...categories];
+  categoryFilter.innerHTML = list
+    .map((c) => `<option value="${c}">${c === "All" ? "All Categories" : c}</option>`)
     .join("");
 }
 
@@ -89,7 +141,8 @@ function renderProducts() {
   const cat = categoryFilter?.value || "All";
 
   const filtered = allProducts.filter((p) => {
-    const matchesCat = cat === "All" || (p.category || "").toLowerCase() === cat.toLowerCase();
+    const matchesCat =
+      cat === "All" || (p.category || "").toLowerCase() === cat.toLowerCase();
     const matchesSearch =
       (p.name || "").toLowerCase().includes(query) ||
       (p.description || "").toLowerCase().includes(query);
@@ -170,7 +223,10 @@ function renderProductDetail() {
       </div>
 
       <button type="button" class="btn" id="detail-add-btn">Add to Bag</button>
-      <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">
+      <p style="margin-top:0.85rem;font-size:0.85rem;color:var(--muted);">
+        Delivery fee: <strong>$3.00</strong> flat rate on all orders.
+      </p>
+      <p style="margin-top:0.35rem;font-size:0.85rem;color:var(--muted);">
         ${product.stock > 0 ? `In stock (${product.stock} available)` : "Limited availability"}
       </p>
     </div>
@@ -232,10 +288,14 @@ function updateQty(itemKey, delta) {
 
 function renderCart() {
   const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-  const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const delivery = cart.length > 0 ? DELIVERY_FEE : 0;
+  const grandTotal = subtotal + delivery;
 
   if (cartCount) cartCount.textContent = totalQty;
-  if (cartTotalEl) cartTotalEl.textContent = formatPrice(totalPrice);
+  if (cartSubtotalEl) cartSubtotalEl.textContent = formatPrice(subtotal);
+  if (cartDeliveryEl) cartDeliveryEl.textContent = formatPrice(DELIVERY_FEE);
+  if (cartTotalEl) cartTotalEl.textContent = formatPrice(grandTotal);
 
   if (!cartItemsEl) return;
 
@@ -280,13 +340,15 @@ function closeCart() {
 // 7. Submit order to Supabase
 checkoutForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (cart.length === 0 || !placeOrderBtn || !orderFeedback) return;
+  if (!db || cart.length === 0 || !placeOrderBtn || !orderFeedback) return;
 
   placeOrderBtn.disabled = true;
   placeOrderBtn.textContent = "Submitting...";
   orderFeedback.classList.add("hidden");
 
-  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const total = subtotal + DELIVERY_FEE;
+
   const orderPayload = {
     customer_name: document.getElementById("cust-name").value.trim(),
     phone: document.getElementById("cust-phone").value.trim(),
@@ -315,7 +377,7 @@ checkoutForm?.addEventListener("submit", async (e) => {
   checkoutForm.reset();
 
   orderFeedback.style.color = "#059669";
-  orderFeedback.textContent = "Order received! We will contact you shortly to confirm.";
+  orderFeedback.textContent = "Order received! Delivery ($3.00) is included in your total.";
   orderFeedback.classList.remove("hidden");
 });
 
